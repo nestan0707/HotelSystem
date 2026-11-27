@@ -49,10 +49,10 @@ CREATE TABLE Kullanici (
     kullanici_adi VARCHAR(50) UNIQUE NOT NULL,
     sifre_hash VARCHAR(255) NOT NULL,
     rol ENUM('misafir', 'resepsiyon', 'yonetici') NOT NULL,
-    misafir_id INT UNIQUE NULL,
-    personel_id INT UNIQUE NULL,
-    FOREIGN KEY (misafir_id) REFERENCES Misafir(misafir_id) ON DELETE SET NULL,
-    FOREIGN KEY (personel_id) REFERENCES Personel(personel_id) ON DELETE SET NULL,
+    misafir_id INT NULL,
+    personel_id INT NULL,
+    FOREIGN KEY (misafir_id) REFERENCES Misafir(misafir_id),
+    FOREIGN KEY (personel_id) REFERENCES Personel(personel_id),
     CONSTRAINT chk_kullanici_baglanti CHECK (
         (misafir_id IS NOT NULL AND personel_id IS NULL) OR 
         (misafir_id IS NULL AND personel_id IS NOT NULL) OR
