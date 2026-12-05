@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 public class ExtraService {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "hizmet_id")
+    @Column(name = "ek_hizmet_id")
     private Integer id;
 
     @Column(name = "hizmet_adi", nullable = false, length = 100)

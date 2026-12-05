@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "KonaklamaHizmet")
+@Table(name = "KonaklamaHizmeti")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -20,7 +20,7 @@ public class StayService {
     private Stay stay;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "hizmet_id", nullable = false)
+    @JoinColumn(name = "ek_hizmet_id", nullable = false)
     private ExtraService extraService;
 
     @Column(name = "adet")

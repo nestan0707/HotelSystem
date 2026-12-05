@@ -2,7 +2,6 @@ package com.otel.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -20,12 +19,13 @@ public class Stay {
     @JoinColumn(name = "rez_id", nullable = false, unique = true)
     private Reservation reservation;
 
-    @Column(name = "gercek_giris_zamani", insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "islem_yapan_personel_id", nullable = false)
+    private Staff staff;
+
+    @Column(name = "gercek_giris_zamani", nullable = false)
     private LocalDateTime actualCheckIn;
 
     @Column(name = "gercek_cikis_zamani")
     private LocalDateTime actualCheckOut;
-
-    @Column(name = "toplam_tutar", precision = 10, scale = 2)
-    private BigDecimal totalAmount = BigDecimal.ZERO;
 }

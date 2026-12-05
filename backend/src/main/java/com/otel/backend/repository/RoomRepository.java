@@ -8,11 +8,9 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
 
 public interface RoomRepository extends JpaRepository<Room, Integer> {
 
@@ -31,4 +29,19 @@ public interface RoomRepository extends JpaRepository<Room, Integer> {
             @Param("checkInDate") LocalDate checkInDate,
             @Param("checkOutDate") LocalDate checkOutDate
     );
+
+    @Query("""
+            SELECT r FROM Room r
+            WHERE r.status <> com.otel.backend.enums.RoomStatus.bakimda
+            AND r.id NOT IN (
+                SELECT res.room.id FROM Reservation res
+                WHERE res.status IN (
+                    com.otel.backend.enums.ReservationStatus.beklemede,
+                    com.otel.backend.enums.ReservationStatus.onayli
+                )
+                AND res.checkInDate < :checkOut
+                AND res.checkOutDate > :checkIn
+            )
+            """)
+    List<Room> findAvailableRooms(@Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut);
 }
