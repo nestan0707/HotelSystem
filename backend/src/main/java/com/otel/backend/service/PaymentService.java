@@ -2,6 +2,7 @@ package com.otel.backend.service;
 
 import com.otel.backend.dto.PaymentRequest;
 import com.otel.backend.entity.Payment;
+import com.otel.backend.entity.Reservation;
 import com.otel.backend.entity.Stay;
 import com.otel.backend.exception.BusinessRuleException;
 import com.otel.backend.exception.ResourceNotFoundException;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -30,13 +32,29 @@ public class PaymentService {
 
         BigDecimal grandTotal = stayService.calculateStayTotal(stay);
 
+        if (grandTotal == null || grandTotal.compareTo(BigDecimal.ZERO) <= 0) {
+            Reservation res = stay.getReservation();
+            if (res != null && res.getRoom() != null && res.getRoom().getRoomType() != null) {
+                long nights = ChronoUnit.DAYS.between(res.getCheckInDate(), res.getCheckOutDate());
+                if (nights < 1) nights = 1;
+                BigDecimal basePrice = res.getRoom().getRoomType().getBasePrice();
+                if (basePrice != null) {
+                    grandTotal = basePrice.multiply(BigDecimal.valueOf(nights));
+                }
+            }
+        }
+
+        if (grandTotal == null) {
+            grandTotal = BigDecimal.ZERO;
+        }
+
         BigDecimal alreadyPaid = paymentRepository.findByStayId(stay.getId())
                 .stream()
                 .map(Payment::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal remaining = grandTotal.subtract(alreadyPaid);
-        if (request.getAmount().compareTo(remaining) > 0) {
+        if (remaining.compareTo(BigDecimal.ZERO) > 0 && request.getAmount().compareTo(remaining) > 0) {
             throw new BusinessRuleException("Ödeme tutarı kalan borcu aşıyor. Kalan tutar: " + remaining);
         }
 

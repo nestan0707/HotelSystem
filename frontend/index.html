@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hillfort Otel | Online Rezervasyon</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-icon">🏨</span>
+        <strong>Hillfort Otel</strong>
+    </a>
+    <div class="topbar-right">
+        <span id="api-status-guest" class="status-badge offline">API Kontrol Ediliyor...</span>
+        <button id="btn-open-login" class="btn outline">Yönetim Paneli Girişi</button>
+    </div>
+</header>
+
+<section class="hero-banner">
+    <div class="hero-content">
+        <h1>Konforlu Konaklamanın Adresi</h1>
+        <p>Tarih aralığınızı seçin, odalarımızı ve ayrıcalıklı ek hizmetlerimizi inceleyerek rezervasyonunuzu oluşturun.</p>
+
+        <form id="public-search-form" class="search-bar-card">
+            <div class="search-field">
+                <label>Giriş Tarihi</label>
+                <input type="date" id="search-checkin" required>
+            </div>
+            <div class="search-field">
+                <label>Çıkış Tarihi</label>
+                <input type="date" id="search-checkout" required>
+            </div>
+            <div class="search-field">
+                <label>Kişi Sayısı</label>
+                <input type="number" id="search-guests" min="1" max="6" value="2" required>
+            </div>
+            <button type="submit" class="btn primary">Müsait Odaları Göster</button>
+            <button type="button" id="btn-show-all-rooms" class="btn outline-dark">Tüm Odalar</button>
+        </form>
+    </div>
+</section>
+
+<main class="container">
+    <div class="section-header">
+        <h2>Odalarımız</h2>
+        <span id="available-count-text" class="muted-text"></span>
+    </div>
+    <div id="public-rooms-grid" class="public-rooms-grid"></div>
+
+    <div class="section-header" style="margin-top: 48px;">
+        <h2>Ayrıcalıklı Ek Hizmetlerimiz</h2>
+        <span class="muted-text">Rezervasyon sırasında konaklamanıza ekleyebilirsiniz</span>
+    </div>
+    <div id="public-services-grid" class="services-showcase-grid"></div>
+</main>
+
+
+<div id="booking-modal" class="modal hidden">
+    <div class="modal-content" style="max-width: 540px; max-height: 92vh; overflow-y: auto;">
+        <div class="modal-header">
+            <h3>Online Rezervasyon Tamamla</h3>
+            <button class="close-btn" onclick="closeModal('booking-modal')">&times;</button>
+        </div>
+        <div id="selected-room-summary" class="modal-room-info"></div>
+        <form id="public-booking-form">
+            <input type="hidden" id="book-room-id">
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-row">
+                    <label>Adınız</label>
+                    <input type="text" id="book-firstname" required placeholder="Örn: Ahmet">
+                </div>
+                <div class="form-row">
+                    <label>Soyadınız</label>
+                    <input type="text" id="book-lastname" required placeholder="Örn: Yılmaz">
+                </div>
+            </div>
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-row">
+                    <label>TC Kimlik / Pasaport No</label>
+                    <input type="text" id="book-tc" required placeholder="11111111111">
+                </div>
+                <div class="form-row">
+                    <label>Telefon</label>
+                    <input type="text" id="book-phone" required placeholder="0555 123 45 67">
+                </div>
+            </div>
+            <div class="form-row">
+                <label>E-posta</label>
+                <input type="email" id="book-email" placeholder="ornek@mail.com">
+            </div>
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-row">
+                    <label>Giriş Tarihi</label>
+                    <input type="date" id="book-checkin" required>
+                </div>
+                <div class="form-row">
+                    <label>Çıkış Tarihi</label>
+                    <input type="date" id="book-checkout" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label>Ek Hizmetler (İsteğe Bağlı)</label>
+                <div id="modal-extra-services" class="modal-services-list"></div>
+            </div>
+
+            <div class="price-summary" id="booking-price-preview">Toplam Tutar: -</div>
+            <button type="submit" class="btn primary full-width">Rezervasyonu Onayla</button>
+        </form>
+    </div>
+</div>
+
+<!-- Admin / Personel Giriş Modalı -->
+<div id="login-modal" class="modal hidden">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3>Personel & Yönetici Girişi</h3>
+            <button class="close-btn" onclick="closeModal('login-modal')">&times;</button>
+        </div>
+        <form id="admin-login-form">
+            <div class="form-row">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="login-username" value="admin" required>
+            </div>
+            <div class="form-row">
+                <label>Şifre</label>
+                <input type="password" id="login-password" value="1234" required>
+            </div>
+            <button type="submit" class="btn primary full-width">Giriş Yap ve Panele Git</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="api.js"></script>
+<script src="guest.js"></script>
+</body>
+</html>

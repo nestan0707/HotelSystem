@@ -26,4 +26,10 @@ public class RoomType {
 
     @Column(name = "temel_fiyat", nullable = false, precision = 10, scale = 2)
     private BigDecimal basePrice;
+    
+    @Column(name = "gorsel_url", length = 500)
+    private String imageUrl;
+    
+
+    
 }
