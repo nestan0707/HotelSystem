@@ -3,12 +3,15 @@ package com.otel.backend.service;
 import com.otel.backend.dto.CheckInRequest;
 import com.otel.backend.dto.StayResponse;
 import com.otel.backend.entity.Reservation;
+import com.otel.backend.entity.Room;
 import com.otel.backend.entity.Staff;
 import com.otel.backend.entity.Stay;
 import com.otel.backend.enums.ReservationStatus;
+import com.otel.backend.enums.RoomStatus;
 import com.otel.backend.exception.BusinessRuleException;
 import com.otel.backend.exception.ResourceNotFoundException;
 import com.otel.backend.repository.ReservationRepository;
+import com.otel.backend.repository.RoomRepository;
 import com.otel.backend.repository.StaffRepository;
 import com.otel.backend.repository.StayRepository;
 import com.otel.backend.repository.StayServiceRepository;
@@ -29,6 +32,7 @@ public class StayService {
     private final StaffRepository staffRepository;
     private final StayServiceRepository stayServiceRepository;
     private final ReservationService reservationService;
+    private final RoomRepository roomRepository;
 
     @Transactional
     public StayResponse checkIn(CheckInRequest request) {
@@ -54,18 +58,31 @@ public class StayService {
         return mapToResponse(savedStay);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public StayResponse checkOut(Integer stayId) {
         Stay stay = stayRepository.findById(stayId)
-                .orElseThrow(() -> new ResourceNotFoundException("Konaklama kaydı bulunamadı. ID: " + stayId));
+                .orElseThrow(() -> new ResourceNotFoundException("Konaklama bulunamadı. ID: " + stayId));
 
         if (stay.getActualCheckOut() != null) {
-            throw new BusinessRuleException("Bu konaklama için zaten çıkış işlemi yapılmış");
+            throw new BusinessRuleException("Bu konaklama için check-out işlemi zaten tamamlanmış.");
         }
 
         stay.setActualCheckOut(LocalDateTime.now());
-        Stay updatedStay = stayRepository.save(stay);
-        return mapToResponse(updatedStay);
+
+        Reservation reservation = stay.getReservation();
+        if (reservation != null) {
+            reservation.setStatus(ReservationStatus.tamamlandi);
+            reservationRepository.save(reservation);
+
+            Room room = reservation.getRoom();
+            if (room != null) {
+                room.setStatus(RoomStatus.temizlikte);
+                roomRepository.save(room);
+            }
+        }
+
+        Stay saved = stayRepository.save(stay);
+        return mapToResponse(saved);
     }
 
     @Transactional(readOnly = true)

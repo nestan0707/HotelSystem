@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "HotelSystem REST API",
+    "_postman_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+    "description": "Hillfort Otel Yönetim Sistemi Spring Boot REST API Koleksiyonu",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Odalar",
+      "item": [
+        {
+          "name": "Tüm Odaları Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms"
+          }
+        },
+        {
+          "name": "Tarih Aralığına Göre Müsait Odalar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms/available?checkIn=2026-12-20&checkOut=2026-12-23"
+          }
+        },
+        {
+          "name": "Oda Durumu Güncelle",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/rooms/1/status?status=bos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Oda Tipleri & Ek Hizmetler",
+      "item": [
+        {
+          "name": "Oda Tiplerini Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/room-types"
+          }
+        },
+        {
+          "name": "Ek Hizmetleri Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/extra-services"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Misafirler",
+      "item": [
+        {
+          "name": "Tüm Misafirleri Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/guests"
+          }
+        },
+        {
+          "name": "Yeni Misafir Ekle",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Mehmet\",\n  \"lastName\": \"Kaya\",\n  \"identityNumber\": \"10000000146\",\n  \"phone\": \"05551112233\",\n  \"email\": \"mehmet@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/guests"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rezervasyonlar",
+      "item": [
+        {
+          "name": "Tüm Rezervasyonları Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "Yeni Rezervasyon Oluştur",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guestId\": 1,\n  \"roomId\": 1,\n  \"checkInDate\": \"2026-12-20\",\n  \"checkOutDate\": \"2026-12-23\",\n  \"guestCount\": 2\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "Rezervasyon Onayla",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/reservations/1/confirm"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Konaklama & Ödeme",
+      "item": [
+        {
+          "name": "Konaklamaları Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stays"
+          }
+        },
+        {
+          "name": "Check-In Yap",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": 1,\n  \"staffId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/stays/check-in"
+          }
+        },
+        {
+          "name": "Check-Out Yap (Transactional)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/stays/1/check-out"
+          }
+        },
+        {
+          "name": "Ödeme Al",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stayId\": 1,\n  \"amount\": 4500.00,\n  \"paymentMethod\": \"kredi_karti\"\n}"
+            },
+            "url": "{{baseUrl}}/payments"
+          }
+        }
+      ]
+    }
+  ]
+}

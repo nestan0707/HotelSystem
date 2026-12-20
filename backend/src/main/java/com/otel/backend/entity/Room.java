@@ -24,6 +24,12 @@ public class Room {
 
     @Column(name = "kat", nullable = false)
     private Integer floor;
+    
+    @Column(name = "aciklama", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "gorsel_url", columnDefinition = "LONGTEXT")
+    private String imageUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "durum", nullable = false)

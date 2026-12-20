@@ -2,6 +2,7 @@ package com.otel.backend.controller;
 
 import com.otel.backend.dto.PaymentRequest;
 import com.otel.backend.entity.Payment;
+import com.otel.backend.repository.PaymentRepository;
 import com.otel.backend.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import java.util.List;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final PaymentRepository paymentRepository;
 
     @PostMapping
     public ResponseEntity<Payment> processPayment(@Valid @RequestBody PaymentRequest request) {
@@ -28,4 +30,8 @@ public class PaymentController {
     public ResponseEntity<List<Payment>> getPaymentsByStayId(@PathVariable Integer stayId) {
         return ResponseEntity.ok(paymentService.getPaymentsByStayId(stayId));
     }
+    @GetMapping
+    public List<Payment> getAllPayments() {
+        return paymentRepository.findAll();
+}
 }

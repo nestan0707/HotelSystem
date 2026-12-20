@@ -62,6 +62,14 @@ public class RoomService {
     }
 
     private RoomResponse mapToResponse(Room room) {
+        String description = (room.getDescription() != null && !room.getDescription().isBlank())
+                ? room.getDescription()
+                : room.getRoomType().getDescription();
+
+        String imageUrl = (room.getImageUrl() != null && !room.getImageUrl().isBlank())
+                ? room.getImageUrl()
+                : room.getRoomType().getImageUrl();
+
         return RoomResponse.builder()
                 .id(room.getId())
                 .roomNumber(room.getRoomNumber())
@@ -71,6 +79,8 @@ public class RoomService {
                 .roomTypeName(room.getRoomType().getName())
                 .capacity(room.getRoomType().getCapacity())
                 .basePrice(room.getRoomType().getBasePrice())
+                .description(description)
+                .imageUrl(imageUrl)
                 .build();
     }
 }

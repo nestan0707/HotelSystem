@@ -12,6 +12,7 @@ CREATE TABLE Oda (
     oda_numarasi VARCHAR(10) UNIQUE NOT NULL,
     kat INT NOT NULL,
     oda_tipi_id INT NOT NULL,
+    gorsel_url VARCHAR(500),
     durum ENUM('bos', 'dolu', 'temizlikte', 'bakimda') DEFAULT 'bos',
     FOREIGN KEY (oda_tipi_id) REFERENCES OdaTipi(oda_tipi_id)
 );
@@ -126,3 +127,7 @@ CREATE TABLE IslemLog (
     islem_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP,
     detay TEXT
 );
+CREATE INDEX idx_rezervasyon_tarih ON Rezervasyon (giris_tarihi, cikis_tarihi, durum);
+CREATE INDEX idx_rezervasyon_oda ON Rezervasyon (oda_id, durum);
+CREATE INDEX idx_oda_durum ON Oda (durum);
+CREATE INDEX idx_odeme_tarih ON Odeme (tarih);
