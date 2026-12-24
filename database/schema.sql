@@ -127,6 +127,19 @@ CREATE TABLE IslemLog (
     islem_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP,
     detay TEXT
 );
+CREATE TABLE OdaYorum (
+    yorum_id INT PRIMARY KEY AUTO_INCREMENT,
+    oda_id INT NOT NULL,
+    misafir_id INT NOT NULL,
+    puan INT NOT NULL,
+    yorum TEXT NOT NULL,
+    tarih DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (oda_id) REFERENCES Oda(oda_id),
+    FOREIGN KEY (misafir_id) REFERENCES Misafir(misafir_id),
+    CONSTRAINT chk_yorum_puan CHECK (puan >= 1 AND puan <= 5)
+);
+
+CREATE INDEX idx_odayorum_oda ON OdaYorum (oda_id);
 CREATE INDEX idx_rezervasyon_tarih ON Rezervasyon (giris_tarihi, cikis_tarihi, durum);
 CREATE INDEX idx_rezervasyon_oda ON Rezervasyon (oda_id, durum);
 CREATE INDEX idx_oda_durum ON Oda (durum);

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşlem Logları | Hillfort Yönetim Paneli</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">⚙️</span>
+        <strong>Hillfort Yönetim Paneli</strong>
+    </div>
+    <div class="topbar-right">
+        <span id="admin-user-label" class="muted-text" style="color: #cbd5e1;"></span>
+        <span id="api-status-admin" class="status-badge offline">Bağlanıyor...</span>
+        <a href="../index.html" class="btn outline">Misafir Vitrini</a>
+        <button id="btn-logout-admin" class="btn danger">Çıkış Yap</button>
+    </div>
+</header>
+
+<nav class="admin-nav">
+    <a href="rooms.html" class="nav-btn">Odalar</a>
+    <a href="guests.html" class="nav-btn">Misafirler</a>
+    <a href="reservations.html" class="nav-btn">Rezervasyonlar</a>
+    <a href="payments.html" class="nav-btn">Ödemeler</a>
+    <a href="logs.html" class="nav-btn active">İşlem Logları</a>
+</nav>
+
+<main class="container">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 style="margin: 0;">Sistem İşlem Logları (En Son İşlemler)</h3>
+            <button class="btn outline-dark sm" onclick="loadActionLogs()">Yenile</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Log #</th>
+                    <th>Tablo / Modül</th>
+                    <th>İşlem Türü</th>
+                    <th>İşlem Detayı</th>
+                    <th>Tarih & Saat</th>
+                </tr>
+            </thead>
+            <tbody id="admin-logs-tbody"></tbody>
+        </table>
+    </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../api.js"></script>
+<script src="core.js"></script>
+<script src="rooms.js"></script>
+<script src="guests.js"></script>
+<script src="calendar.js"></script>
+<script src="reservations.js"></script>
+<script src="payments.js"></script>
+</body>
+</html>

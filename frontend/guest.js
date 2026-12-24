@@ -1,5 +1,8 @@
 let cachedRooms = [];
+let cachedReservations = [];
 let cachedServices = [];
+let cachedRoomAverages = {};
+let cachedSeasonalPrices = [];
 const roomSlideIndex = {};
 
 const DEFAULT_SERVICES = [
@@ -9,20 +12,46 @@ const DEFAULT_SERVICES = [
     { id: 4, name: "Geç Çıkış (Late Check-Out)", unitPrice: 600, description: "Çıkış günü odanızı saat 16:00'ya kadar kullanma ayrıcalığı." }
 ];
 
+function formatLocalDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
+function getAdminSession() {
+    return localStorage.getItem("hotel_admin_user") || sessionStorage.getItem("hotel_admin_user");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
 
-    document.getElementById("search-checkin").value = today.toISOString().split("T")[0];
-    document.getElementById("search-checkout").value = tomorrow.toISOString().split("T")[0];
+    const todayStr = formatLocalDate(today);
+    const tomorrowStr = formatLocalDate(tomorrow);
+
+    const checkInInput = document.getElementById("search-checkin");
+    const checkOutInput = document.getElementById("search-checkout");
+    checkInInput.value = todayStr;
+    checkInInput.min = todayStr;
+    checkOutInput.value = tomorrowStr;
+    checkOutInput.min = tomorrowStr;
 
     document.getElementById("btn-open-login").addEventListener("click", () => {
-        if (localStorage.getItem("hotel_admin_user")) {
-            window.location.href = "admin.html";
+        if (getAdminSession()) {
+            window.location.href = "admin/rooms.html";
             return;
         }
         document.getElementById("login-modal").classList.remove("hidden");
+    });
+
+    document.addEventListener("click", e => {
+        const wrap = document.getElementById("guest-profile-wrap");
+        const menu = document.getElementById("guest-profile-menu");
+        if (wrap && menu && !wrap.contains(e.target)) {
+            menu.classList.add("hidden");
+        }
     });
 
     document.getElementById("admin-login-form").addEventListener("submit", handleAdminLogin);
@@ -32,9 +61,52 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("book-checkin").addEventListener("change", updateBookingPricePreview);
     document.getElementById("book-checkout").addEventListener("change", updateBookingPricePreview);
 
+    renderGuestProfileHeader();
     loadPublicRooms();
     loadExtraServices();
 });
+
+function toggleGuestProfileMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById("guest-profile-menu");
+    if (menu) menu.classList.toggle("hidden");
+}
+
+function renderGuestProfileHeader() {
+    const raw = localStorage.getItem("hotel_guest_user");
+    const avatarBtn = document.getElementById("guest-avatar-btn");
+    const avatarCircle = document.getElementById("gp-avatar-circle");
+    const fullNameEl = document.getElementById("gp-full-name");
+    const emailEl = document.getElementById("gp-email");
+    const logoutBtn = document.getElementById("gp-logout-btn");
+
+    if (!avatarBtn) return;
+
+    if (raw) {
+        const g = JSON.parse(raw);
+        const fullName = `${g.firstName || ""} ${g.lastName || ""}`.trim() || "Misafir";
+        const initial = fullName.charAt(0).toUpperCase();
+        avatarBtn.textContent = initial;
+        avatarCircle.textContent = initial;
+        fullNameEl.textContent = fullName;
+        emailEl.textContent = g.email || g.identityNumber || "Misafir Oturumu";
+        if (logoutBtn) logoutBtn.classList.remove("hidden");
+    } else {
+        avatarBtn.textContent = "M";
+        avatarCircle.textContent = "M";
+        fullNameEl.textContent = "Misafir";
+        emailEl.textContent = "Oturum açılmadı";
+        if (logoutBtn) logoutBtn.classList.add("hidden");
+    }
+}
+
+function logoutGuestSession() {
+    localStorage.removeItem("hotel_guest_user");
+    renderGuestProfileHeader();
+    const menu = document.getElementById("guest-profile-menu");
+    if (menu) menu.classList.add("hidden");
+    showToast("Misafir oturumu kapatıldı", "success");
+}
 
 function closeModal(modalId) {
     document.getElementById(modalId).classList.add("hidden");
@@ -85,26 +157,62 @@ function renderServicesShowcase() {
     `).join("");
 }
 
+function saveAdminSession(userObj, remember) {
+    localStorage.removeItem("hotel_admin_user");
+    sessionStorage.removeItem("hotel_admin_user");
+    localStorage.removeItem("hotel_jwt_token");
+    sessionStorage.removeItem("hotel_jwt_token");
+
+    const store = remember ? localStorage : sessionStorage;
+    store.setItem("hotel_admin_user", JSON.stringify(userObj));
+    if (userObj && userObj.token) {
+        store.setItem("hotel_jwt_token", userObj.token);
+    }
+}
+
 async function handleAdminLogin(e) {
     e.preventDefault();
     const username = document.getElementById("login-username").value.trim();
     const password = document.getElementById("login-password").value.trim();
+    const rememberEl = document.getElementById("login-remember");
+    const remember = rememberEl ? rememberEl.checked : false;
 
     try {
-        const user = await apiRequest("/auth/login", {
+        const data = await apiRequest("/auth/login", {
             method: "POST",
             body: JSON.stringify({ username, password })
         });
-        localStorage.setItem("hotel_admin_user", JSON.stringify(user));
-        window.location.href = "admin.html";
+        saveAdminSession(data, remember);
+        window.location.href = "admin/rooms.html";
     } catch (err) {
-        if (username === "admin" && password === "1234") {
-            localStorage.setItem("hotel_admin_user", JSON.stringify({ username: "admin", role: "admin" }));
-            window.location.href = "admin.html";
-            return;
-        }
-        showToast(err.message, "error");
+        showToast(err.message || "Kullanıcı adı veya şifre hatalı", "error");
     }
+}
+
+function getEffectiveGuestPrice(room, dateStr) {
+    const targetDate = dateStr || formatLocalDate(new Date());
+    const match = cachedSeasonalPrices.find(sp =>
+        sp.roomType &&
+        Number(sp.roomType.id) === Number(room.roomTypeId) &&
+        sp.startDate <= targetDate &&
+        sp.endDate >= targetDate
+    );
+    return match ? Number(match.nightlyPrice) : Number(room.basePrice);
+}
+
+function calculateGuestRoomTotal(room, checkInStr, checkOutStr) {
+    const checkIn = new Date(checkInStr);
+    const checkOut = new Date(checkOutStr);
+    if (!room || isNaN(checkIn) || isNaN(checkOut) || checkOut <= checkIn) return 0;
+
+    let total = 0;
+    const cursor = new Date(checkIn);
+    while (cursor < checkOut) {
+        const dateKey = formatLocalDate(cursor);
+        total += getEffectiveGuestPrice(room, dateKey);
+        cursor.setDate(cursor.getDate() + 1);
+    }
+    return total;
 }
 
 async function handlePublicSearch(e) {
@@ -114,9 +222,20 @@ async function handlePublicSearch(e) {
     const guests = parseInt(document.getElementById("search-guests").value, 10) || 1;
 
     try {
-        const rooms = await apiRequest(`/rooms/available?checkIn=${checkIn}&checkOut=${checkOut}`);
-        const filtered = rooms.filter(r => (r.capacity || 2) >= guests);
-        renderRoomsGrid(filtered, `${checkIn} - ${checkOut} tarihleri için ${filtered.length} müsait oda bulundu`);
+        const [rooms, allRooms, seasonal] = await Promise.all([
+            apiRequest(`/rooms/available?checkIn=${checkIn}&checkOut=${checkOut}`),
+            apiRequest("/rooms").catch(() => cachedRooms),
+            apiRequest("/seasonal-prices").catch(() => [])
+        ]);
+        cachedSeasonalPrices = Array.isArray(seasonal) ? seasonal : [];
+        const statusMap = new Map((allRooms || []).map(r => [Number(r.id), String(r.status || "bos").toLowerCase().trim()]));
+        const filtered = (rooms || [])
+            .map(r => ({
+                ...r,
+                status: String(r.status || statusMap.get(Number(r.id)) || "bos").toLowerCase().trim()
+            }))
+            .filter(r => r.status !== "bakimda" && (r.capacity || 2) >= guests);
+        renderRoomsGrid(filtered, `${checkIn} - ${checkOut} tarihleri için ${filtered.length}  oda bulundu`, true);
     } catch (err) {
         showToast(err.message, "error");
     }
@@ -125,10 +244,22 @@ async function handlePublicSearch(e) {
 async function loadPublicRooms() {
     const badge = document.getElementById("api-status-guest");
     try {
-        cachedRooms = await apiRequest("/rooms");
+        const [rooms, reservations, averages, seasonal] = await Promise.all([
+            apiRequest("/rooms"),
+            apiRequest("/reservations").catch(() => []),
+            apiRequest("/reviews/averages").catch(() => ({})),
+            apiRequest("/seasonal-prices").catch(() => [])
+        ]);
+        cachedRooms = (Array.isArray(rooms) ? rooms : []).map(r => ({
+            ...r,
+            status: String(r.status || "bos").toLowerCase().trim()
+        }));
+        cachedReservations = Array.isArray(reservations) ? reservations : [];
+        cachedRoomAverages = averages || {};
+        cachedSeasonalPrices = Array.isArray(seasonal) ? seasonal : [];
         badge.textContent = "API Bağlı";
         badge.className = "status-badge online";
-        renderRoomsGrid(cachedRooms, `${cachedRooms.length} oda listeleniyor`);
+        renderRoomsGrid(cachedRooms, `${cachedRooms.length} oda listeleniyor`, false);
     } catch (err) {
         badge.textContent = "API Bağlantı Hatası";
         badge.className = "status-badge offline";
@@ -136,7 +267,17 @@ async function loadPublicRooms() {
     }
 }
 
-function renderRoomsGrid(rooms, subtitleText) {
+function isRoomBookedForDates(room, checkIn, checkOut) {
+    if (!checkIn || !checkOut) return false;
+    return cachedReservations.some(res =>
+        res.status !== "iptal" &&
+        (Number(res.roomId) === Number(room.id) || String(res.roomNumber) === String(room.roomNumber)) &&
+        res.checkInDate < checkOut &&
+        res.checkOutDate > checkIn
+    );
+}
+
+function renderRoomsGrid(rooms, subtitleText, isSearchResult = false) {
     document.getElementById("available-count-text").textContent = subtitleText;
     const grid = document.getElementById("public-rooms-grid");
 
@@ -145,18 +286,35 @@ function renderRoomsGrid(rooms, subtitleText) {
         return;
     }
 
-    grid.innerHTML = rooms.map(r => {
-        const isAvailable = r.status === "bos";
+    const searchIn = document.getElementById("search-checkin").value;
+    const searchOut = document.getElementById("search-checkout").value;
+
+    const enriched = rooms.map(r => {
+        const normalizedStatus = String(r.status || "").toLowerCase().trim();
+        const booked = isRoomBookedForDates(r, searchIn, searchOut);
+        const isAvailable = isSearchResult
+            ? (normalizedStatus !== "bakimda" && !booked)
+            : (normalizedStatus === "bos" && !booked);
+        return { room: r, isAvailable, booked };
+    });
+
+    enriched.sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable));
+
+    grid.innerHTML = enriched.map(({ room: r, isAvailable }) => {
         const images = getRoomImages(r);
         const hasMulti = images.length > 1;
         const descText = getRoomDescription(r);
+        const effectivePrice = getEffectiveGuestPrice(r, searchIn);
+        const avgInfo = cachedRoomAverages[r.id];
+        const ratingHtml = avgInfo
+            ? `<span style="background:#fef3c7; color:#b45309; font-weight:700; font-size:0.78rem; padding:2px 8px; border-radius:10px; white-space:nowrap;">★ ${avgInfo.average} (${avgInfo.count})</span>`
+            : `<span style="font-size:0.75rem; color:#94a3b8;">Yeni</span>`;
 
         return `
             <div class="public-room-card">
                 <div>
                     <div class="room-card-img-wrap">
                         <img id="guest-room-img-${r.id}" src="${images[0]}" alt="${r.roomTypeName}">
-                        <span class="badge ${r.status}">${isAvailable ? "MÜSAİT" : formatStatus(r.status)}</span>
                         ${hasMulti ? `
                             <button type="button" class="gallery-nav-btn prev" onclick="slideRoomPhoto(${r.id}, -1, event)">‹</button>
                             <button type="button" class="gallery-nav-btn next" onclick="slideRoomPhoto(${r.id}, 1, event)">›</button>
@@ -166,15 +324,16 @@ function renderRoomsGrid(rooms, subtitleText) {
                     <div class="room-card-body">
                         <div class="room-title-row">
                             <strong>${r.roomTypeName}</strong>
-                            <span class="muted-text">Oda ${r.roomNumber} • ${r.floor}. Kat</span>
+                            ${ratingHtml}
                         </div>
+                        <div class="muted-text" style="font-size:0.82rem; margin-bottom:6px;">Oda ${r.roomNumber} • ${r.floor}. Kat</div>
                         <p class="room-desc">${descText}</p>
                         <div class="room-features">
                             <span class="feature-tag">${r.capacity || 2} Kişilik</span>
                             <span class="feature-tag">Ücretsiz Wi-Fi</span>
                             <span class="feature-tag">Klima</span>
                         </div>
-                        <div class="room-price">${r.basePrice} TL <span>/ gece</span></div>
+                        <div class="room-price">${effectivePrice} TL <span>/ gece</span></div>
                     </div>
                 </div>
                 <div class="room-card-footer">
@@ -190,16 +349,34 @@ function renderRoomsGrid(rooms, subtitleText) {
 }
 
 function openBookingModal(roomId) {
-    const room = cachedRooms.find(r => r.id === roomId);
+    const room = cachedRooms.find(r => Number(r.id) === Number(roomId));
     if (!room) return;
+    if (String(room.status || "").toLowerCase().trim() === "bakimda") {
+        showToast("Bu oda şu anda bakımdadır, rezervasyon yapılamaz.", "error");
+        return;
+    }
+
+    const searchIn = document.getElementById("search-checkin").value;
+    const searchOut = document.getElementById("search-checkout").value;
 
     document.getElementById("book-room-id").value = room.id;
-    document.getElementById("book-checkin").value = document.getElementById("search-checkin").value;
-    document.getElementById("book-checkout").value = document.getElementById("search-checkout").value;
+    document.getElementById("book-checkin").value = searchIn;
+    document.getElementById("book-checkout").value = searchOut;
 
+    const rawGuest = localStorage.getItem("hotel_guest_user");
+    if (rawGuest) {
+        const g = JSON.parse(rawGuest);
+        document.getElementById("book-firstname").value = g.firstName || "";
+        document.getElementById("book-lastname").value = g.lastName || "";
+        document.getElementById("book-tc").value = g.identityNumber || "";
+        document.getElementById("book-phone").value = g.phone || "";
+        document.getElementById("book-email").value = g.email || "";
+    }
+
+    const nightlyPrice = getEffectiveGuestPrice(room, searchIn);
     document.getElementById("selected-room-summary").innerHTML = `
         <strong>Oda ${room.roomNumber} - ${room.roomTypeName}</strong> (${room.floor}. Kat • ${room.capacity || 2} Kişilik)<br>
-        Gecelik Ücret: <strong>${room.basePrice} TL</strong>
+        Gecelik Ücret: <strong>${nightlyPrice} TL</strong>
     `;
 
     const servicesContainer = document.getElementById("modal-extra-services");
@@ -219,9 +396,11 @@ function openBookingModal(roomId) {
 
 function updateBookingPricePreview() {
     const roomId = parseInt(document.getElementById("book-room-id").value, 10);
-    const room = cachedRooms.find(r => r.id === roomId);
-    const checkIn = new Date(document.getElementById("book-checkin").value);
-    const checkOut = new Date(document.getElementById("book-checkout").value);
+    const room = cachedRooms.find(r => Number(r.id) === Number(roomId));
+    const checkInStr = document.getElementById("book-checkin").value;
+    const checkOutStr = document.getElementById("book-checkout").value;
+    const checkIn = new Date(checkInStr);
+    const checkOut = new Date(checkOutStr);
     const preview = document.getElementById("booking-price-preview");
 
     if (!room || isNaN(checkIn) || isNaN(checkOut) || checkOut <= checkIn) {
@@ -230,7 +409,7 @@ function updateBookingPricePreview() {
     }
 
     const nights = Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24));
-    const roomTotal = nights * room.basePrice;
+    const roomTotal = calculateGuestRoomTotal(room, checkInStr, checkOutStr);
 
     let extrasTotal = 0;
     document.querySelectorAll(".extra-service-cb:checked").forEach(cb => {
@@ -258,15 +437,23 @@ async function handlePublicBooking(e) {
         .map(cb => cb.dataset.name);
 
     try {
-        const createdGuest = await apiRequest("/guests", {
-            method: "POST",
-            body: JSON.stringify(guestPayload)
-        });
+        let guestObj = null;
+        try {
+            guestObj = await apiRequest(`/guests/identity/${encodeURIComponent(guestPayload.identityNumber)}`);
+        } catch {
+            guestObj = await apiRequest("/guests", {
+                method: "POST",
+                body: JSON.stringify(guestPayload)
+            });
+        }
+
+        localStorage.setItem("hotel_guest_user", JSON.stringify(guestObj));
+        renderGuestProfileHeader();
 
         await apiRequest("/reservations", {
             method: "POST",
             body: JSON.stringify({
-                guestId: createdGuest.id,
+                guestId: guestObj.id,
                 roomId: roomId,
                 checkInDate: document.getElementById("book-checkin").value,
                 checkOutDate: document.getElementById("book-checkout").value,
@@ -277,7 +464,7 @@ async function handlePublicBooking(e) {
 
         closeModal("booking-modal");
         document.getElementById("public-booking-form").reset();
-        showToast("Rezervasyonunuz ve ek hizmet tercihleriniz başarıyla alındı!", "success");
+        showToast("Rezervasyonunuz oluşturuldu! Sağ üstteki profilden takip edebilirsiniz.", "success");
         loadPublicRooms();
     } catch (err) {
         showToast(err.message, "error");

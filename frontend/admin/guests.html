@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misafirler | Hillfort Yönetim Paneli</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">⚙️</span>
+        <strong>Hillfort Yönetim Paneli</strong>
+    </div>
+    <div class="topbar-right">
+        <span id="admin-user-label" class="muted-text" style="color: #cbd5e1;"></span>
+        <span id="api-status-admin" class="status-badge offline">Bağlanıyor...</span>
+        <a href="../index.html" class="btn outline">Misafir Vitrini</a>
+        <button id="btn-logout-admin" class="btn danger">Çıkış Yap</button>
+    </div>
+</header>
+
+<nav class="admin-nav">
+    <a href="rooms.html" class="nav-btn">Odalar</a>
+    <a href="guests.html" class="nav-btn active">Misafirler</a>
+    <a href="reservations.html" class="nav-btn">Rezervasyonlar</a>
+    <a href="payments.html" class="nav-btn">Ödemeler</a>
+    <a href="logs.html" class="nav-btn">İşlem Logları</a>
+</nav>
+
+<main class="container">
+    <div class="grid-2">
+        <div class="card">
+            <h3>Yeni Misafir Ekle</h3>
+            <form id="admin-guest-form">
+                <div class="form-row">
+                    <label>Ad</label>
+                    <input type="text" id="g-firstname" required placeholder="Örn: Ahmet">
+                </div>
+                <div class="form-row">
+                    <label>Soyad</label>
+                    <input type="text" id="g-lastname" required placeholder="Örn: Yılmaz">
+                </div>
+                <div class="form-row">
+                    <label>TC Kimlik Numarası (11 Hane)</label>
+                    <input type="text" id="g-tc" maxlength="11" inputmode="numeric" required placeholder="11111111111">
+                </div>
+                <div class="form-row">
+                    <label>Telefon</label>
+                    <input type="text" id="g-phone" required placeholder="0555 123 45 67">
+                </div>
+                <div class="form-row">
+                    <label>E-posta</label>
+                    <input type="email" id="g-email" placeholder="ornek@mail.com">
+                </div>
+                <button type="submit" class="btn primary full-width">Misafiri Kaydet</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Şu An Otelde Bulunan Misafirler</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Misafir</th>
+                        <th>TC Kimlik</th>
+                        <th>Oda</th>
+                        <th>Giriş - Planlanan Çıkış</th>
+                    </tr>
+                </thead>
+                <tbody id="inhouse-guests-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+            <h3 style="margin: 0;">Misafir Arama (Mevcut ve Geçmiş Tüm Kayıtlar)</h3>
+            <input type="text" id="guest-search-input" placeholder="Ad, soyad, TC kimlik veya telefon ile ara..." style="max-width: 340px;">
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>TC Kimlik No</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Konaklama Durumu</th>
+                </tr>
+            </thead>
+            <tbody id="admin-guests-tbody"></tbody>
+        </table>
+    </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../api.js"></script>
+<script src="core.js"></script>
+<script src="rooms.js"></script>
+<script src="guests.js"></script>
+<script src="calendar.js"></script>
+<script src="reservations.js"></script>
+<script src="payments.js"></script>
+</body>
+</html>

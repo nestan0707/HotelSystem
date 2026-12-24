@@ -43,6 +43,11 @@ public class StayService {
             throw new BusinessRuleException("Bu rezervasyon durumu ile giriş yapılamaz: " + reservation.getStatus());
         }
 
+        Room room = reservation.getRoom();
+        if (room != null && room.getStatus() == RoomStatus.temizlikte) {
+            throw new BusinessRuleException("Bu oda şu an kirli. Giriş yapmadan önce odayı temizlendi olarak işaretleyin.");
+        }
+
         Staff staff = staffRepository.findById(request.getStaffId())
                 .orElseThrow(() -> new ResourceNotFoundException("Personel bulunamadı. ID: " + request.getStaffId()));
 

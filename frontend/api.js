@@ -2,13 +2,19 @@ const API_BASE = "http://localhost:8080/api";
 
 async function apiRequest(endpoint, options = {}) {
     const isFormData = options.body instanceof FormData;
+    const token = localStorage.getItem("hotel_jwt_token") || sessionStorage.getItem("hotel_jwt_token");
+
     const headers = isFormData
         ? { ...(options.headers || {}) }
         : { "Content-Type": "application/json", ...(options.headers || {}) };
 
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_BASE}${endpoint}`, {
-        headers,
-        ...options
+        ...options,
+        headers
     });
 
     if (response.status === 204) return null;
@@ -17,6 +23,9 @@ async function apiRequest(endpoint, options = {}) {
     const data = text ? JSON.parse(text) : null;
 
     if (!response.ok) {
+        if (response.status === 401) {
+            throw new Error("Oturum süreniz doldu veya yetkisiz erişim (Lütfen tekrar giriş yapın).");
+        }
         const errorMsg = (data && (data.message || data.error)) || `Hata kodu: ${response.status}`;
         throw new Error(errorMsg);
     }

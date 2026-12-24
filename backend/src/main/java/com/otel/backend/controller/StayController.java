@@ -24,7 +24,7 @@ public class StayController {
         return ResponseEntity.status(HttpStatus.CREATED).body(stayService.checkIn(request));
     }
 
-    @PostMapping("/{stayId}/check-out")
+    @PostMapping({"/{stayId}/check-out", "/check-out/{stayId}"})
     public ResponseEntity<StayResponse> checkOut(@PathVariable Integer stayId) {
         return ResponseEntity.ok(stayService.checkOut(stayId));
     }
