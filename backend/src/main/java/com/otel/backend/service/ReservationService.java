@@ -51,8 +51,9 @@ public class ReservationService {
             throw new BusinessRuleException("Misafir sayısı oda kapasitesini aşıyor. Maksimum kapasite: " + room.getRoomType().getCapacity());
         }
 
-        List<Room> availableRooms = roomRepository.findAvailableRooms(request.getCheckInDate(), request.getCheckOutDate());
-        boolean isRoomAvailable = availableRooms.stream().anyMatch(r -> r.getId().equals(room.getId()));
+        List<Object[]> availableRooms = roomRepository.findAvailableRoomsRaw(request.getCheckInDate(), request.getCheckOutDate());
+        boolean isRoomAvailable = availableRooms.stream()
+                .anyMatch(row -> ((Number) row[0]).intValue() == room.getId());
         if (!isRoomAvailable) {
             throw new BusinessRuleException("Seçilen oda belirtilen tarihler arasında dolu");
         }
@@ -138,5 +139,43 @@ public class ReservationService {
                 .status(reservation.getStatus())
                 .createdAt(reservation.getCreatedAt())
                 .build();
+    }
+
+    @Transactional
+    public ReservationResponse updateReservationDates(Integer id, LocalDate checkInDate, LocalDate checkOutDate) {
+        if (!checkOutDate.isAfter(checkInDate)) {
+            throw new BusinessRuleException("Çıkış tarihi giriş tarihinden en az 1 gün sonra olmalıdır");
+        }
+
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Rezervasyon bulunamadı. ID: " + id));
+
+        if (reservation.getStatus() == ReservationStatus.iptal) {
+            throw new BusinessRuleException("İptal edilmiş rezervasyonun tarihleri değiştirilemez");
+        }
+
+        List<Reservation> conflicts = reservationRepository.findAll().stream()
+                .filter(r -> !r.getId().equals(id))
+                .filter(r -> r.getRoom().getId().equals(reservation.getRoom().getId()))
+                .filter(r -> r.getStatus() != ReservationStatus.iptal)
+                .filter(r -> r.getCheckInDate().isBefore(checkOutDate) && r.getCheckOutDate().isAfter(checkInDate))
+                .toList();
+
+        if (!conflicts.isEmpty()) {
+            throw new BusinessRuleException("Seçilen yeni tarih aralığında oda başka bir rezervasyonla çakışıyor");
+        }
+
+        reservation.setCheckInDate(checkInDate);
+        reservation.setCheckOutDate(checkOutDate);
+        return mapToResponse(reservationRepository.save(reservation));
+    }
+
+    @Transactional
+    public ReservationResponse updateReservationStatus(Integer id, ReservationStatus status) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Rezervasyon bulunamadı. ID: " + id));
+
+        reservation.setStatus(status);
+        return mapToResponse(reservationRepository.save(reservation));
     }
 }

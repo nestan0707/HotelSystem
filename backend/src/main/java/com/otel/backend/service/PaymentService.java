@@ -27,6 +27,10 @@ public class PaymentService {
 
     @Transactional
     public Payment processPayment(PaymentRequest request) {
+        if (request.getAmount() == null || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessRuleException("Ödeme tutarı sıfırdan büyük olmalıdır.");
+        }
+
         Stay stay = stayRepository.findById(request.getStayId())
                 .orElseThrow(() -> new ResourceNotFoundException("Konaklama kaydı bulunamadı. ID: " + request.getStayId()));
 
@@ -54,8 +58,11 @@ public class PaymentService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal remaining = grandTotal.subtract(alreadyPaid);
-        if (remaining.compareTo(BigDecimal.ZERO) > 0 && request.getAmount().compareTo(remaining) > 0) {
-            throw new BusinessRuleException("Ödeme tutarı kalan borcu aşıyor. Kalan tutar: " + remaining);
+        if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessRuleException("Bu konaklamanın ödemesi zaten tamamlanmıştır. Kalan borç: 0.00 TL");
+        }
+        if (request.getAmount().compareTo(remaining) > 0) {
+            throw new BusinessRuleException("Ödeme tutarı kalan borcu aşıyor. Kalan tutar: " + remaining + " TL");
         }
 
         Payment payment = new Payment();

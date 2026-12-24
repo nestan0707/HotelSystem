@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misafir Portalı | Hillfort Otel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-icon">🏨</span>
+        <strong>Hillfort Otel | Misafir Portalı</strong>
+    </a>
+    <div class="topbar-right">
+        <span id="portal-guest-label" class="muted-text" style="color:#cbd5e1;"></span>
+        <a href="index.html" class="btn outline">Odalar & Ana Sayfa</a>
+        <button id="portal-logout-btn" class="btn danger hidden">Çıkış Yap</button>
+    </div>
+</header>
+
+<nav class="admin-nav">
+    <button class="nav-btn active" data-tab="reservations">Önceki Rezervasyonlarım</button>
+    <button class="nav-btn" data-tab="reviews">Oda Yorumlarım</button>
+</nav>
+
+<main class="container">
+    <div id="portal-login-card" class="card hidden" style="max-width:460px; margin:30px auto;">
+        <h3>Misafir Oturumu Aç</h3>
+        <p class="muted-text" style="margin-bottom:14px;">Rezervasyonlarınızı ve yorumlarınızı görmek için rezervasyon yaparken kullandığınız TC Kimlik No veya E-posta adresinizi girin.</p>
+        <form id="portal-login-form">
+            <div class="form-row">
+                <label>TC Kimlik No veya E-posta</label>
+                <input type="text" id="portal-identifier" required placeholder="Örn: 11111111111 veya ornek@mail.com">
+            </div>
+            <button type="submit" class="btn primary full-width">Kayıtlarımı Göster</button>
+        </form>
+    </div>
+
+    <section id="tab-reservations" class="tab-content hidden">
+        <div class="card">
+            <h3>Rezervasyon Geçmişim</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rez #</th>
+                        <th>Oda</th>
+                        <th>Giriş - Çıkış</th>
+                        <th>Kişi Sayısı</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="portal-res-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tab-reviews" class="tab-content hidden">
+        <div class="card">
+            <h3>Oda Yorumu Yaz</h3>
+            <form id="portal-review-form">
+                <div class="inline-form">
+                    <select id="review-room-select" required>
+                        <option value="">Oda Seçin</option>
+                    </select>
+                    <select id="review-rating" required>
+                        <option value="5">5 Yıldız - Mükemmel</option>
+                        <option value="4">4 Yıldız - Çok İyi</option>
+                        <option value="3">3 Yıldız - İyi</option>
+                        <option value="2">2 Yıldız - Orta</option>
+                        <option value="1">1 Yıldız - Geliştirilmeli</option>
+                    </select>
+                </div>
+                <div class="form-row" style="margin-top:10px;">
+                    <textarea id="review-comment" rows="3" placeholder="Konaklamanızla ilgili görüşlerinizi yazın..." required></textarea>
+                </div>
+                <button type="submit" class="btn primary">Yorumu Gönder</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Tüm Oda Yorumları</h3>
+            <div id="portal-reviews-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="api.js"></script>
+<script src="guest-portal.js"></script>
+</body>
+</html>

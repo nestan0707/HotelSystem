@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odalar | Hillfort Yönetim Paneli</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">⚙️</span>
+        <strong>Hillfort Yönetim Paneli</strong>
+    </div>
+    <div class="topbar-right">
+        <span id="admin-user-label" class="muted-text" style="color: #cbd5e1;"></span>
+        <span id="api-status-admin" class="status-badge offline">Bağlanıyor...</span>
+        <a href="../index.html" class="btn outline">Misafir Vitrini</a>
+        <button id="btn-logout-admin" class="btn danger">Çıkış Yap</button>
+    </div>
+</header>
+
+<nav class="admin-nav">
+    <a href="rooms.html" class="nav-btn active">Odalar</a>
+    <a href="guests.html" class="nav-btn">Misafirler</a>
+    <a href="reservations.html" class="nav-btn">Rezervasyonlar</a>
+    <a href="payments.html" class="nav-btn">Ödemeler</a>
+    <a href="logs.html" class="nav-btn">İşlem Logları</a>
+</nav>
+
+<main class="container">
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="stat-card">
+            <span class="stat-label">Toplam Oda</span>
+            <div class="stat-value" id="stat-total-rooms">0</div>
+        </div>
+        <div class="stat-card green">
+            <span class="stat-label">Müsait Oda</span>
+            <div class="stat-value" id="stat-available-rooms">0</div>
+        </div>
+        <div class="stat-card blue">
+            <span class="stat-label">Günlük Doluluk Yüzdesi</span>
+            <div class="stat-value" id="stat-occupancy-rate">%0</div>
+            <div class="occupancy-bar-wrap">
+                <div id="occupancy-bar-fill" class="occupancy-bar-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Yeni Oda Ekle (Çoklu PNG / Fotoğraf Destekli)</h3>
+        <form id="create-room-form">
+            <div class="inline-form">
+                <input type="text" id="new-room-number" placeholder="Oda No (Örn: 302)" required>
+                <input type="number" id="new-room-floor" placeholder="Kat" min="1" required>
+                <select id="new-room-type" required>
+                    <option value="">Oda Tipi Seçin</option>
+                </select>
+                <input type="text" id="new-room-desc" placeholder="Odaya Özel Açıklama (Opsiyonel)">
+            </div>
+            <div class="inline-form" style="margin-top: 10px;">
+                <div style="flex: 1; min-width: 240px;">
+                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px;">
+                        Oda Fotoğrafları Seç (PNG / JPG - Birden fazla seçebilirsiniz)
+                    </label>
+                    <input type="file" id="new-room-files" accept="image/png, image/jpeg, image/webp" multiple>
+                </div>
+                <button type="submit" class="btn primary">Odayı ve Fotoğrafları Kaydet</button>
+            </div>
+            <div id="new-room-preview-strip" class="photo-preview-strip"></div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Tüm Odalar ve Fotoğraf Galerileri</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Galeri</th>
+                    <th>Oda No</th>
+                    <th>Kat</th>
+                    <th>Oda Tipi</th>
+                    <th>Açıklama</th>
+                    <th>Gecelik Fiyat</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody id="admin-rooms-tbody"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Sezon Fiyatı Ekle</h3>
+        <form id="season-price-form" class="inline-form">
+            <select id="season-room-type" required>
+                <option value="">Oda Tipi Seçin</option>
+            </select>
+            <input type="date" id="season-start" required>
+            <input type="date" id="season-end" required>
+            <input type="number" id="season-price" placeholder="Gecelik Fiyat (TL)" step="0.01" min="1" required>
+            <button type="submit" class="btn primary">Sezon Fiyatı Kaydet</button>
+        </form>
+        <table style="margin-top: 16px;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Oda Tipi</th>
+                    <th>Başlangıç Tarihi</th>
+                    <th>Bitiş Tarihi</th>
+                    <th>Gecelik Fiyat</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="admin-seasons-tbody">
+                <tr><td colspan="6" class="muted-text">Henüz sezon fiyatı tanımlanmamış.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div id="room-detail-modal" class="modal hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); display:flex; align-items:center; justify-content:center; z-index:1000;">
+    <div style="background:#fff; border-radius:14px; padding:24px; width:94%; max-width:680px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,0.25);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 id="room-detail-title" style="margin:0;">Oda Detayları</h3>
+            <button type="button" class="btn outline-dark sm" onclick="closeRoomDetailModal()">Kapat</button>
+        </div>
+        <div id="room-detail-body"></div>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../api.js"></script>
+<script src="core.js"></script>
+<script src="rooms.js"></script>
+<script src="guests.js"></script>
+<script src="calendar.js"></script>
+<script src="reservations.js"></script>
+<script src="payments.js"></script>
+</body>
+</html>

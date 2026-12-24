@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödemeler | Hillfort Yönetim Paneli</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">⚙️</span>
+        <strong>Hillfort Yönetim Paneli</strong>
+    </div>
+    <div class="topbar-right">
+        <span id="admin-user-label" class="muted-text" style="color: #cbd5e1;"></span>
+        <span id="api-status-admin" class="status-badge offline">Bağlanıyor...</span>
+        <a href="../index.html" class="btn outline">Misafir Vitrini</a>
+        <button id="btn-logout-admin" class="btn danger">Çıkış Yap</button>
+    </div>
+</header>
+
+<nav class="admin-nav">
+    <a href="rooms.html" class="nav-btn">Odalar</a>
+    <a href="guests.html" class="nav-btn">Misafirler</a>
+    <a href="reservations.html" class="nav-btn">Rezervasyonlar</a>
+    <a href="payments.html" class="nav-btn active">Ödemeler</a>
+    <a href="logs.html" class="nav-btn">İşlem Logları</a>
+</nav>
+
+<main class="container">
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="stat-card green">
+            <span class="stat-label" id="monthly-revenue-label">Aylık Ciro</span>
+            <div class="stat-value" id="stat-monthly-revenue">0.00 TL</div>
+        </div>
+        <div class="stat-card orange">
+            <span class="stat-label">Bekleyen Toplam Alacak</span>
+            <div class="stat-value" id="stat-pending-revenue">0.00 TL</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Ödeme Tahsil Et</h3>
+        <form id="payment-form" class="inline-form">
+            <select id="pay-stay-select" required><option value="">Ödeme Bekleyen Konaklama Seçin</option></select>
+            <input type="number" id="pay-amount" step="0.01" placeholder="Tutar (TL)" required>
+            <select id="pay-method">
+                <option value="nakit">Nakit</option>
+                <option value="kart">Kredi Kartı</option>
+            </select>
+            <button type="submit" class="btn primary">Ödemeyi Onayla</button>
+        </form>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Kalan Ödemeler <span class="muted-text" style="font-size: 0.78rem; font-weight: 400;">(Detay için satıra tıklayın)</span></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Konaklama</th>
+                        <th>Misafir / Oda</th>
+                        <th>Çıkış Tarihi</th>
+                        <th>Kalan Borç</th>
+                    </tr>
+                </thead>
+                <tbody id="remaining-payments-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Yapılan Ödemeler (Ödendi)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ödeme #</th>
+                        <th>Konaklama / Misafir</th>
+                        <th>Ödeme Yöntemi</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="completed-payments-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div id="payment-detail-modal" class="modal hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; z-index:999;">
+    <div style="background:#fff; border-radius:12px; padding:24px; width:92%; max-width:560px; max-height:85vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0;">Rezervasyon ve Ödeme Detayları</h3>
+            <button type="button" class="btn outline-dark sm" onclick="closePaymentDetailModal()">Kapat</button>
+        </div>
+        <div id="payment-detail-body"></div>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../api.js"></script>
+<script src="core.js"></script>
+<script src="rooms.js"></script>
+<script src="guests.js"></script>
+<script src="calendar.js"></script>
+<script src="reservations.js"></script>
+<script src="payments.js"></script>
+</body>
+</html>

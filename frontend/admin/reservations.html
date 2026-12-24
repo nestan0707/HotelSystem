@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rezervasyonlar | Hillfort Yönetim Paneli</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">⚙️</span>
+        <strong>Hillfort Yönetim Paneli</strong>
+    </div>
+    <div class="topbar-right">
+        <span id="admin-user-label" class="muted-text" style="color: #cbd5e1;"></span>
+        <span id="api-status-admin" class="status-badge offline">Bağlanıyor...</span>
+        <a href="../index.html" class="btn outline">Misafir Vitrini</a>
+        <button id="btn-logout-admin" class="btn danger">Çıkış Yap</button>
+    </div>
+</header>
+
+<nav class="admin-nav">
+    <a href="rooms.html" class="nav-btn">Odalar</a>
+    <a href="guests.html" class="nav-btn">Misafirler</a>
+    <a href="reservations.html" class="nav-btn active">Rezervasyonlar</a>
+    <a href="payments.html" class="nav-btn">Ödemeler</a>
+    <a href="logs.html" class="nav-btn">İşlem Logları</a>
+</nav>
+
+<main class="container">
+    <div class="card">
+        <div class="calendar-toolbar">
+            <div>
+                <h3 style="margin: 0;">Oda Takvimi (10 Günlük Sayfa Görünümü)</h3>
+                <span id="calendar-range-label" class="muted-text" style="font-size: 0.82rem;"></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn outline-dark sm" onclick="shiftCalendarDays(-2)">◀ Önceki 2 Gün</button>
+                <button type="button" class="btn outline-dark sm" onclick="resetCalendarToday()">Bugün</button>
+                <button type="button" class="btn outline-dark sm" onclick="shiftCalendarDays(10)">Sonraki 10 Gün ▶</button>
+                <div id="calendar-pagination-bar" style="display: flex; align-items: center; gap: 4px; margin-left: 6px;"></div>
+            </div>
+            <div class="calendar-legend">
+                <span><i class="legend-dot" style="background:#16a34a;"></i>Giriş Yapıldı</span>
+                <span><i class="legend-dot" style="background:#ea580c;"></i>Rezervasyon</span>
+                <span><i class="legend-dot" style="background:#dc2626;"></i>Çıkış Yapıldı</span>
+                <span><i class="legend-dot" style="background:#475569;"></i>Bakımda</span>
+                <span><i class="legend-dot" style="background:#fff; border:1px solid #cbd5e1;"></i>Müsait (Sağ Tık: Menü)</span>
+            </div>
+        </div>
+        <div id="room-calendar-container" class="tape-chart-wrap"></div>
+    </div>
+
+    <div class="card" id="quick-res-card">
+        <h3>Yeni Rezervasyon Ekle</h3>
+        <form id="admin-res-form" class="inline-form">
+            <select id="res-guest-select" required><option value="">Misafir Seçin</option></select>
+            <select id="res-room-select" required><option value="">Oda Seçin</option></select>
+            <input type="date" id="res-checkin" required>
+            <input type="date" id="res-checkout" required>
+            <input type="number" id="res-count" min="1" value="1" required>
+            <button type="submit" class="btn primary">Rezervasyon Oluştur</button>
+        </form>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Bugün Giriş Yapacaklar</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rez #</th>
+                        <th>Misafir</th>
+                        <th>Oda</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="today-checkin-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Bugün Çıkış Yapacaklar</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rez #</th>
+                        <th>Misafir</th>
+                        <th>Oda</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="today-checkout-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Tüm Rezervasyonlar</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Misafir</th>
+                    <th>Oda</th>
+                    <th>Giriş - Çıkış</th>
+                    <th>Tutar</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody id="admin-res-tbody"></tbody>
+        </table>
+    </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../api.js"></script>
+<script src="core.js"></script>
+<script src="rooms.js"></script>
+<script src="guests.js"></script>
+<script src="calendar.js"></script>
+<script src="reservations.js"></script>
+<script src="payments.js"></script>
+</body>
+</html>
