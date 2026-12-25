@@ -4,6 +4,7 @@ CREATE TABLE OdaTipi (
     tip_adi VARCHAR(50) NOT NULL,
     kapasite INT NOT NULL,
     aciklama TEXT,
+    gorsel_url VARCHAR(500),
     temel_fiyat DECIMAL(10,2) NOT NULL
 );
 
@@ -13,6 +14,7 @@ CREATE TABLE Oda (
     kat INT NOT NULL,
     oda_tipi_id INT NOT NULL,
     gorsel_url VARCHAR(500),
+    aciklama TEXT NULL,
     durum ENUM('bos', 'dolu', 'temizlikte', 'bakimda') DEFAULT 'bos',
     FOREIGN KEY (oda_tipi_id) REFERENCES OdaTipi(oda_tipi_id)
 );
