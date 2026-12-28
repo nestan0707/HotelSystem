@@ -35,7 +35,8 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/rooms/**", "/api/room-types/**", "/api/reviews/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/rooms/**", "/api/room-types/**", "/api/reviews/**", "/api/services/**", "/api/guests/identity/**", "/api/seasonal-prices/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/guests", "/api/reservations").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/payments/**", "/api/stays/**", "/api/logs/**").authenticated()
                 .requestMatchers("/api/**").authenticated()

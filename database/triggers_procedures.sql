@@ -72,7 +72,9 @@ BEGIN
       AND o.oda_id NOT IN (
           SELECT r.oda_id
           FROM Rezervasyon r
-          WHERE r.durum IN ('beklemede', 'onayli')
+          LEFT JOIN Konaklama k ON k.rez_id = r.rez_id
+          WHERE r.durum IN ('beklemede', 'onayli', 'tamamlandi')
+            AND k.gercek_cikis_zamani IS NULL
             AND (r.giris_tarihi < p_cikis_tarihi AND r.cikis_tarihi > p_giris_tarihi)
       );
 END//

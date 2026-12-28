@@ -27,3 +27,33 @@ INSERT INTO EkHizmet (hizmet_adi, birim_fiyat) VALUES
 ('Havaalani Transferi', 1200.00),
 ('Spa ve Masaj Paketi', 900.00),
 ('Minibar Kullanimi', 250.00);
+
+INSERT INTO Misafir (ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi) VALUES
+('Ahmet', 'Yilmaz', '12345678901', '05321112233', 'ahmet.yilmaz@example.com', '1992-05-14'),
+('Elif', 'Sahin', '23456789012', '05332223344', 'elif.sahin@example.com', '1995-08-22'),
+('Murat', 'Arslan', '34567890123', '05353334455', 'murat.arslan@example.com', '1988-11-03'),
+('Zeynep', 'Kilic', '45678901234', '05364445566', 'zeynep.kilic@example.com', '1990-02-19');
+
+INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum) VALUES
+(1, 1, '2026-12-20', '2026-12-23', 2, 'tamamlandi'),
+(2, 3, '2026-12-27', '2026-12-30', 2, 'onayli'),
+(3, 5, '2027-01-10', '2027-01-14', 4, 'onayli'),
+(4, 2, '2027-02-01', '2027-02-04', 2, 'onayli'),
+(1, 1, '2027-02-10', '2027-02-12', 2, 'iptal');
+
+INSERT INTO Konaklama (rez_id, islem_yapan_personel_id, gercek_giris_zamani, gercek_cikis_zamani) VALUES
+(1, 1, '2026-12-20 14:15:00', '2026-12-23 11:30:00'),
+(2, 1, '2026-12-27 15:00:00', NULL);
+
+INSERT INTO KonaklamaHizmeti (konaklama_id, ek_hizmet_id, adet) VALUES
+(1, 1, 2),
+(1, 4, 1),
+(2, 2, 1);
+
+INSERT INTO Odeme (konaklama_id, tutar, odeme_turu) VALUES
+(1, 6350.00, 'Kredi Karti'),
+(2, 3000.00, 'Nakit');
+
+INSERT INTO TemizlikKaydi (oda_id, personel_id, durum) VALUES
+(1, 2, 'tamamlandi'),
+(4, 2, 'devam_ediyor');

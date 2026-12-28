@@ -235,7 +235,7 @@ async function handlePublicSearch(e) {
                 status: String(r.status || statusMap.get(Number(r.id)) || "bos").toLowerCase().trim()
             }))
             .filter(r => r.status !== "bakimda" && (r.capacity || 2) >= guests);
-        renderRoomsGrid(filtered, `${checkIn} - ${checkOut} tarihleri için ${filtered.length}  oda bulundu`, true);
+        renderRoomsGrid(filtered, `${checkIn} - ${checkOut} tarihleri için ${filtered.length} oda bulundu`, true);
     } catch (err) {
         showToast(err.message, "error");
     }
@@ -243,23 +243,30 @@ async function handlePublicSearch(e) {
 
 async function loadPublicRooms() {
     const badge = document.getElementById("api-status-guest");
+    const searchIn = document.getElementById("search-checkin").value;
+    const searchOut = document.getElementById("search-checkout").value;
+
     try {
-        const [rooms, reservations, averages, seasonal] = await Promise.all([
+        const [allRooms, availableRooms, averages, seasonal] = await Promise.all([
             apiRequest("/rooms"),
-            apiRequest("/reservations").catch(() => []),
+            apiRequest(`/rooms/available?checkIn=${searchIn}&checkOut=${searchOut}`).catch(() => []),
             apiRequest("/reviews/averages").catch(() => ({})),
             apiRequest("/seasonal-prices").catch(() => [])
         ]);
-        cachedRooms = (Array.isArray(rooms) ? rooms : []).map(r => ({
+
+        const availableIds = new Set((availableRooms || []).map(r => Number(r.id)));
+        cachedRooms = (Array.isArray(allRooms) ? allRooms : []).map(r => ({
             ...r,
-            status: String(r.status || "bos").toLowerCase().trim()
+            status: availableIds.has(Number(r.id))
+                ? String(r.status || "bos").toLowerCase().trim()
+                : "dolu"
         }));
-        cachedReservations = Array.isArray(reservations) ? reservations : [];
         cachedRoomAverages = averages || {};
         cachedSeasonalPrices = Array.isArray(seasonal) ? seasonal : [];
+
         badge.textContent = "API Bağlı";
         badge.className = "status-badge online";
-        renderRoomsGrid(cachedRooms, `${cachedRooms.length} oda listeleniyor`, false);
+        renderRoomsGrid(cachedRooms, `${availableIds.size} müsait / ${cachedRooms.length} toplam oda`, false);
     } catch (err) {
         badge.textContent = "API Bağlantı Hatası";
         badge.className = "status-badge offline";
@@ -468,5 +475,9 @@ async function handlePublicBooking(e) {
         loadPublicRooms();
     } catch (err) {
         showToast(err.message, "error");
+        if (err.message && err.message.toLowerCase().includes("dolu")) {
+            closeModal("booking-modal");
+            loadPublicRooms();
+        }
     }
 }

@@ -153,25 +153,25 @@ async function loadActionLogs() {
     if (!tbody) return;
     let apiLogs = [];
     try {
-        const res = await apiRequest("/logs");
+        const res = await apiRequest("/action-logs");
         if (Array.isArray(res)) apiLogs = res;
     } catch {}
 
-    const combined = [
-        ...localSessionLogs,
-        ...apiLogs.map(l => ({
-            id: l.id,
-            tableName: l.tableName || l.tabloAdi || "Sistem",
-            actionType: l.actionType || l.islemTuru || "ISLEM",
-            detail: l.detail || l.islemDetayi || "-",
-            createdAt: l.createdAt || l.tarih ? formatTurkeyTime(l.createdAt || l.tarih) : "-"
-        }))
-    ];
+    const mappedApiLogs = apiLogs.map(l => ({
+        id: l.id,
+        tableName: l.tableName || l.tabloAdi || "Sistem",
+        actionType: l.actionType || l.islemTuru || "ISLEM",
+        detail: l.details || l.detail || l.islemDetayi || "-",
+        createdAt: l.actionDate || l.createdAt || l.tarih ? formatTurkeyTime(l.actionDate || l.createdAt || l.tarih) : "-"
+    }));
 
-    tbody.innerHTML = combined.length
-        ? combined.map((log, index) => `
+    const combined = mappedApiLogs.length > 0 ? mappedApiLogs : localSessionLogs;
+    const latest50 = combined.slice(0, 50);
+
+    tbody.innerHTML = latest50.length
+        ? latest50.map((log, index) => `
             <tr>
-                <td><strong>#${combined.length - index}</strong></td>
+                <td><strong>#${log.id || (latest50.length - index)}</strong></td>
                 <td><strong>${log.tableName}</strong></td>
                 <td><span class="badge onaylandi">${log.actionType}</span></td>
                 <td>${log.detail}</td>
