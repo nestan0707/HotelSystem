@@ -13,9 +13,9 @@ INSERT INTO Oda (oda_numarasi, kat, oda_tipi_id, durum) VALUES
 ('301', 3, 3, 'bos');
 
 INSERT INTO SezonFiyati (oda_tipi_id, baslangic_tarihi, bitis_tarihi, gecelik_fiyat) VALUES
-(1, '2026-12-01', '2026-12-31', 1800.00),
-(2, '2026-12-01', '2026-12-31', 2900.00),
-(3, '2026-12-01', '2026-12-31', 4500.00);
+(1, '2027-01-01', '2027-1-15', 1800.00),
+(2, '2027-01-01', '2027-1-15', 2900.00),
+(3, '2027-01-01', '2027-1-15', 4500.00);
 
 INSERT INTO Personel (ad, soyad, gorev, ise_giris_tarihi) VALUES
 ('Mehmet', 'Kaya', 'Resepsiyonist', '2025-03-10'),
@@ -51,8 +51,8 @@ INSERT INTO KonaklamaHizmeti (konaklama_id, ek_hizmet_id, adet) VALUES
 (2, 2, 1);
 
 INSERT INTO Odeme (konaklama_id, tutar, odeme_turu) VALUES
-(1, 6350.00, 'Kredi Karti'),
-(2, 3000.00, 'Nakit');
+(1, 6350.00, 'kredi_karti'),
+(2, 3000.00, 'nakit');
 
 INSERT INTO TemizlikKaydi (oda_id, personel_id, durum) VALUES
 (1, 2, 'tamamlandi'),
